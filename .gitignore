@@ -1,0 +1,33 @@
+target/
+*.class
+*.jar
+*.war
+*.log
+*.txt
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# TLS keystores (no commitear)
+api-gateway/src/main/resources/tls/
+
+# Entornos locales (contienen secretos)
+.env
+**/.env
+
+# Servicios fuera del alcance actual del repositorio (se incorporarán más adelante)
+carrito-compra-service/
+catalogo-inventario-service/
+pedido-service/
+proceso-pago-service/
+soporte-service/
+
+# Artefactos legacy (ecomarket) fuera del alcance actual
+HU/
+postman/
+old_postman/

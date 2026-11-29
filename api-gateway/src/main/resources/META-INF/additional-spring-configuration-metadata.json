@@ -1,0 +1,12 @@
+{"properties": [
+  { "name": "security.jwt.secret", "type": "java.lang.String", "description": "Secreto HMAC-SHA para validar JWT (igual que iniciosesion)." },
+  { "name": "security.internal.hmac.secret", "type": "java.lang.String", "description": "Secreto compartido para la firma HMAC interna hacia los servicios." },
+  { "name": "security.internal.hmac.max-skew-ms", "type": "java.lang.Long", "description": "Desfase máximo del timestamp de la firma (ms)." },
+  { "name": "security.ratelimit.login.max-requests", "type": "java.lang.Integer", "description": "Máximo de intentos de login por ventana." },
+  { "name": "security.ratelimit.login.window-ms", "type": "java.lang.Long", "description": "Ventana del rate limit de login (ms)." },
+  { "name": "security.revocation.enabled", "type": "java.lang.Boolean", "description": "Habilita la verificación de revocación de JWT." },
+  { "name": "security.revocation.fail-open", "type": "java.lang.Boolean", "description": "Si iniciosesion no responde: true=permite, false=rechaza." },
+  { "name": "security.revocation.cache-ttl-ms", "type": "java.lang.Long", "description": "TTL de caché para jti no revocados (ms)." },
+  { "name": "security.revocation.revoked-cache-ttl-ms", "type": "java.lang.Long", "description": "TTL de caché para jti revocados (ms)." },
+  { "name": "app.security.strict-secrets", "type": "java.lang.Boolean", "description": "Fail-fast si se usan secretos de ejemplo (producción)." }
+]}

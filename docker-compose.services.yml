@@ -1,0 +1,60 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: wacoldo-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - wacoldo_pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  iniciosesion-service:
+    build: ./iniciosesion-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/iniciosesion_db
+      JWT_SECRET: ${JWT_SECRET:-7b9b1d2e4f6a8c0e2d4f6a8b0c2e4f6a8b0c2e4f6a8b0c2e4f6a8b0c2e4f6a8b}
+      INTERNAL_HMAC_SECRET: ${INTERNAL_HMAC_SECRET:-wacoldo-internal-hmac-shared-secret-please-change-32b}
+      APP_SECURITY_STRICT_SECRETS: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  registro-usuarios-service:
+    build: ./registro-usuarios-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/usuarios_db
+      INTERNAL_HMAC_SECRET: ${INTERNAL_HMAC_SECRET:-wacoldo-internal-hmac-shared-secret-please-change-32b}
+      SPRING_APPLICATION_JSON: '{"app":{"services":{"iniciosesion-url":"http://iniciosesion-service:8086"}}}'
+      APP_SECURITY_STRICT_SECRETS: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      iniciosesion-service:
+        condition: service_started
+
+  api-gateway:
+    build: ./api-gateway
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-7b9b1d2e4f6a8c0e2d4f6a8b0c2e4f6a8b0c2e4f6a8b0c2e4f6a8b0c2e4f6a8b}
+      INTERNAL_HMAC_SECRET: ${INTERNAL_HMAC_SECRET:-wacoldo-internal-hmac-shared-secret-please-change-32b}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:4173}
+      AUTH_SERVICE_URI: http://iniciosesion-service:8086
+      USUARIOS_SERVICE_URI: http://registro-usuarios-service:8081
+      APP_SECURITY_STRICT_SECRETS: "true"
+    ports:
+      - "8080:8080"
+    depends_on:
+      - iniciosesion-service
+      - registro-usuarios-service
+
+volumes:
+  wacoldo_pgdata:

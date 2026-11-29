@@ -1,0 +1,8 @@
+{"properties": [
+  { "name": "app.services.iniciosesion-url", "type": "java.lang.String", "description": "URL base de iniciosesion-service." },
+  { "name": "security.internal.hmac.enabled", "type": "java.lang.Boolean", "description": "Verifica la firma HMAC interna del API Gateway." },
+  { "name": "security.internal.hmac.secret", "type": "java.lang.String", "description": "Secreto compartido para la firma HMAC interna." },
+  { "name": "security.internal.hmac.max-skew-ms", "type": "java.lang.Long", "description": "Desfase máximo permitido del timestamp de la firma (ms)." },
+  { "name": "app.security.strict-secrets", "type": "java.lang.Boolean", "description": "Fail-fast si se usan secretos de ejemplo (producción)." },
+  { "name": "security.ownership.enabled", "type": "java.lang.Boolean", "description": "Habilita la validación anti-IDOR de direcciones." }
+]}

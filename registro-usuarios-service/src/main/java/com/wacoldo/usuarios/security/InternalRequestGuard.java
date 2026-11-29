@@ -34,12 +34,17 @@ public class InternalRequestGuard extends OncePerRequestFilter {
     @Value("${security.internal.hmac.max-skew-ms:120000}")
     private long maxSkewMs;
 
+    /** Rutas sin firma interna: salud y documentación OpenAPI (no exponen datos de negocio). */
+    private static final String[] RUTAS_SIN_FIRMA = {
+            "/actuator", "/doc", "/swagger-ui", "/v3/api-docs", "/webjars"
+    };
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
 
         if (!enabled || "OPTIONS".equalsIgnoreCase(request.getMethod())
-                || request.getRequestURI().startsWith("/actuator")) {
+                || sinFirma(request.getRequestURI())) {
             chain.doFilter(request, response);
             return;
         }
@@ -59,6 +64,15 @@ public class InternalRequestGuard extends OncePerRequestFilter {
         }
 
         chain.doFilter(request, response);
+    }
+
+    private boolean sinFirma(String uri) {
+        for (String prefijo : RUTAS_SIN_FIRMA) {
+            if (uri.startsWith(prefijo)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private String headerOrEmpty(HttpServletRequest request, String name) {

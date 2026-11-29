@@ -24,6 +24,10 @@ spring:
               args:
                 name: defaultCircuitBreaker
                 fallbackUri: forward:/fallback
+            # Cada microservicio agrega sus propias cabeceras CORS (CorsConfig/SecurityConfig).
+            # Sin deduplicar, la respuesta trae "Access-Control-Allow-Origin" dos veces y el
+            # navegador la rechaza (NetworkError). RETAIN_UNIQUE deja una sola copia.
+            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_UNIQUE
           routes:
             - id: auth-service
               uri: ${AUTH_SERVICE_URI:http://localhost:8086}

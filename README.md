@@ -99,6 +99,24 @@ Paquetes Java profesionales por dominio: **`com.wacoldo.gateway`**, **`com.wacol
 | `/api/v1/usuarios/direcciones/**` | | ✅ | |
 | `/api/v1/usuarios/**` (gestión de personal/roles) | | | `ROLE_SUPER_ADMIN` |
 
+### Documentación interactiva (Swagger / OpenAPI)
+
+- **URL:** `http://localhost:8086/doc/swagger-ui.html` (auth) y
+  `http://localhost:8081/doc/swagger-ui.html` (usuarios); ambos redirigen a
+  `…/doc/swagger-ui/index.html`.
+- **Contrato JSON:** `…/v3/api-docs`.
+- **Autorización:** botón **Authorize** → `Bearer <JWT>`.
+- Las rutas `/doc`, `/swagger-ui`, `/v3/api-docs` y `/webjars` están **exentas de la firma HMAC**
+  (`InternalRequestGuard`) porque no exponen datos de negocio; el resto de `/api/**` la exige.
+  En producción se recomienda **deshabilitar springdoc** (`springdoc.api-docs.enabled=false`).
+
+### Revocación de tokens
+
+- `POST /api/v1/auth/logout` registra el `jti` en `token_revocado` (idempotente).
+- El gateway consulta la revocación con **caché** (`security.revocation.cache-ttl-ms`, 30 s por
+  defecto), por lo que un token recién revocado puede seguir aceptándose **hasta 30 s**; después
+  devuelve `401`.
+
 ### Secretos (estándar de industria)
 - Sin secretos en el código; **`SecretsGuard` fail-fast** (≥32 bytes).
 - Modo estricto `APP_SECURITY_STRICT_SECRETS=true` rechaza los valores de ejemplo (producción).

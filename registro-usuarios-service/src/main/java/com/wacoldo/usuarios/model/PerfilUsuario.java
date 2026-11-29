@@ -37,6 +37,19 @@ public class PerfilUsuario {
 
     private String telefono;
 
+    @Column(length = 20)
+    private String run;
+
+    private String apellidos;
+
+    private String fechaNacimiento;
+
+    private String region;
+
+    private String comuna;
+
+    private String direccion;
+
     private LocalDateTime fechaCreacion;
 
     // Relación con Rol

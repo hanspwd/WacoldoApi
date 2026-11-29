@@ -46,6 +46,16 @@ public class UsuarioController {
         return ResponseEntity.ok(service.modificarDatosUsuario(id, datosNuevos));
     }
 
+    /** Edición por correo (contrato usado por WacoldoWeb, que identifica al usuario por correo). */
+    @PutMapping("/por-correo/{correo}")
+    public ResponseEntity<PerfilUsuario> modificarPorCorreo(
+            @PathVariable String correo,
+            @Valid @RequestBody ModificarUsuarioDTO dto) {
+        PerfilUsuario existente = service.buscarPorCorreo(correo);
+        PerfilUsuario datosNuevos = buildPerfilDesdeModificarDTO(dto);
+        return ResponseEntity.ok(service.modificarDatosUsuario(existente.getId(), datosNuevos));
+    }
+
     @GetMapping
     public ResponseEntity<List<PerfilUsuario>> listarTodos() {
         return ResponseEntity.ok(service.listarUsuarios());
@@ -94,26 +104,45 @@ public class UsuarioController {
     }
 
     private PerfilUsuario buildPerfilDesdeRegistroDTO(RegistroUsuarioDTO dto) {
-        return buildPerfil(dto.getNombre(), dto.getCorreo(), dto.getTelefono(),
-                dto.getRolId(), dto.getEstadoPerfilId(), true);
+        PerfilUsuario.PerfilUsuarioBuilder builder = PerfilUsuario.builder()
+                .run(dto.getRun())
+                .nombre(dto.getNombre())
+                .apellidos(dto.getApellidos())
+                .correo(dto.getCorreo())
+                .telefono(dto.getTelefono())
+                .fechaNacimiento(dto.getFechaNacimiento())
+                .region(dto.getRegion())
+                .comuna(dto.getComuna())
+                .direccion(dto.getDireccion());
+        aplicarRolYEstado(builder, dto.getRol(), dto.getRolId(), dto.getEstadoPerfilId(), true);
+        return builder.build();
     }
 
     private PerfilUsuario buildPerfilDesdeModificarDTO(ModificarUsuarioDTO dto) {
-        return buildPerfil(dto.getNombre(), dto.getCorreo(), dto.getTelefono(),
-                dto.getRolId(), dto.getEstadoPerfilId(), false);
+        PerfilUsuario.PerfilUsuarioBuilder builder = PerfilUsuario.builder()
+                .run(dto.getRun())
+                .nombre(dto.getNombre())
+                .apellidos(dto.getApellidos())
+                .correo(dto.getCorreo())
+                .telefono(dto.getTelefono())
+                .fechaNacimiento(dto.getFechaNacimiento())
+                .region(dto.getRegion())
+                .comuna(dto.getComuna())
+                .direccion(dto.getDireccion());
+        aplicarRolYEstado(builder, dto.getRol(), dto.getRolId(), dto.getEstadoPerfilId(), false);
+        return builder.build();
     }
 
-    private PerfilUsuario buildPerfil(String nombre, String correo, String telefono,
-                                      Long rolId, Long estadoPerfilId, boolean aplicarDefaults) {
-        PerfilUsuario.PerfilUsuarioBuilder builder = PerfilUsuario.builder()
-                .nombre(nombre).correo(correo).telefono(telefono);
-
-        if (rolId != null) {
+    private void aplicarRolYEstado(PerfilUsuario.PerfilUsuarioBuilder builder, String rolNombre,
+                                   Long rolId, Long estadoPerfilId, boolean aplicarDefaults) {
+        if (rolNombre != null && !rolNombre.isBlank()) {
+            String norm = rolNombre.startsWith("ROLE_") ? rolNombre.substring(5) : rolNombre;
+            rolRepository.findByNombre(norm).ifPresent(builder::rol);
+        } else if (rolId != null) {
             Rol rol = rolRepository.findById(rolId)
                     .orElseThrow(() -> new RecursoNoEncontradoException("Rol no encontrado con ID: " + rolId));
             builder.rol(rol);
         } else if (aplicarDefaults) {
-            // Autorregistro público: por defecto rol CLIENTE
             rolRepository.findByNombre("CLIENTE").ifPresent(builder::rol);
         }
 
@@ -123,10 +152,7 @@ public class UsuarioController {
                             "EstadoPerfil no encontrado con ID: " + estadoPerfilId));
             builder.estadoPerfil(estado);
         } else if (aplicarDefaults) {
-            // Autorregistro público: por defecto estado ACTIVO
             estadoPerfilRepository.findByNombre("ACTIVO").ifPresent(builder::estadoPerfil);
         }
-
-        return builder.build();
     }
 }

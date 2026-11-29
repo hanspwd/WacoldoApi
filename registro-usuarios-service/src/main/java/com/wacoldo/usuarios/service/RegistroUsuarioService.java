@@ -73,6 +73,12 @@ public class RegistroUsuarioService {
 
         existente.setNombre(datosNuevos.getNombre());
         existente.setTelefono(datosNuevos.getTelefono());
+        existente.setRun(datosNuevos.getRun());
+        existente.setApellidos(datosNuevos.getApellidos());
+        existente.setFechaNacimiento(datosNuevos.getFechaNacimiento());
+        existente.setRegion(datosNuevos.getRegion());
+        existente.setComuna(datosNuevos.getComuna());
+        existente.setDireccion(datosNuevos.getDireccion());
 
         if (!existente.getCorreo().equals(datosNuevos.getCorreo())) {
             repository.findByCorreo(datosNuevos.getCorreo())

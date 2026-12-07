@@ -109,7 +109,7 @@ Los puertos de cada servicio sirven para **Swagger y health**.
 
 | Servicio | Health | Swagger | Puerto |
 |---|---|---|---|
-| **API Gateway** (entrada) | http://localhost:18080/actuator/health | — | 18080 |
+| **API Gateway** (entrada) | http://localhost:18080/actuator/health | http://localhost:18080/doc/swagger-ui.html (todos) | 18080 |
 | auth (`iniciosesion`) | http://localhost:18086/actuator/health | http://localhost:18086/doc/swagger-ui.html | 18086 |
 | usuarios (`registro`) | http://localhost:18081/actuator/health | http://localhost:18081/doc/swagger-ui.html | 18081 |
 | catálogo | http://localhost:18087/actuator/health | http://localhost:18087/doc/swagger-ui.html | 18087 |

@@ -126,3 +126,25 @@ management:
   endpoint:
     health:
       show-details: never
+
+# Swagger/OpenAPI AGREGADO en el API Gateway (:18080/doc/swagger-ui.html).
+# Muestra TODOS los microservicios; cada uno expone su contrato en su /v3/api-docs
+# (puertos directos, alcanzables desde el navegador). Las APIs se invocan por el gateway.
+springdoc:
+  swagger-ui:
+    path: /doc/swagger-ui.html
+    urls:
+      - name: auth
+        url: http://localhost:18086/v3/api-docs
+      - name: usuarios
+        url: http://localhost:18081/v3/api-docs
+      - name: catalogo
+        url: http://localhost:18087/v3/api-docs
+      - name: pedidos
+        url: http://localhost:18089/v3/api-docs
+      - name: contacto
+        url: http://localhost:18088/v3/api-docs
+      - name: pagos
+        url: http://localhost:18085/v3/api-docs
+  api-docs:
+    enabled: true

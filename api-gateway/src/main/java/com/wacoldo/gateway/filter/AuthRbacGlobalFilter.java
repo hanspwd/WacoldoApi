@@ -110,6 +110,7 @@ public class AuthRbacGlobalFilter implements GlobalFilter, Ordered {
                     headers.remove("X-Internal-Timestamp");
                     headers.remove("X-Internal-Nonce");
                     headers.remove("X-Internal-Signature");
+                    headers.remove("X-Internal-Only");
 
                     if (!userId.isEmpty()) {
                         headers.set("X-User-Id", userId);

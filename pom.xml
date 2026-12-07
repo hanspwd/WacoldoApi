@@ -11,6 +11,10 @@
     <modules>
         <module>registro-usuarios-service</module>
         <module>iniciosesion-service</module>
+        <module>catalogo-inventario-service</module>
+        <module>pedidos-service</module>
+        <module>contacto-service</module>
+        <module>pagos-service</module>
         <module>api-gateway</module>
     </modules>
 </project>

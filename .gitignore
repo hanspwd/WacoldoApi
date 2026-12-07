@@ -22,7 +22,6 @@ api-gateway/src/main/resources/tls/
 
 # Servicios fuera del alcance actual del repositorio (se incorporarán más adelante)
 carrito-compra-service/
-catalogo-inventario-service/
 pedido-service/
 proceso-pago-service/
 soporte-service/

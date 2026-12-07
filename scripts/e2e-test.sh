@@ -82,5 +82,46 @@ assert_code "logout (revoca jti)" 200 \
 assert_code "token revocado -> 401" 401 \
   "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN_R" "$GW/api/v1/usuarios/personal-y-clientes")"
 
+# 9) Flujo de compra (catálogo -> pedido -> pago) + Saga del checkout
+PROD_CODE=$(curl -s "$GW/api/v1/productos" \
+  | python3 -c "import sys,json;d=json.load(sys.stdin);print(d[0]['codigo'] if isinstance(d,list) and d else '')" 2>/dev/null || true)
+if [ -n "$PROD_CODE" ]; then pass "catálogo público ($PROD_CODE)"; else fail "catálogo público vacío"; fi
+
+# 9a) crear pedido (cliente A autenticado)
+ORDER_RESP=$(curl -s -w '\n%{http_code}' -X POST "$GW/api/v1/pedidos/cliente" \
+  -H "Authorization: Bearer $TOKEN_A" -H 'Content-Type: application/json' \
+  -d "{\"items\":[{\"codigo\":\"$PROD_CODE\",\"cantidad\":1}],\"cupon\":\"DUOC10\",\"clienteCorreo\":\"$EMAIL_A\"}")
+assert_code "crear pedido (cliente A)" 201 "$(printf '%s' "$ORDER_RESP" | tail -n1)"
+PEDIDO_ID=$(printf '%s' "$ORDER_RESP" | head -n -1 | json_get id)
+
+# 9b) endpoint interno (confirmar) sin cabecera interna vía gateway -> 403
+assert_code "confirmar pedido SIN X-Internal-Only (bloqueado)" 403 \
+  "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$GW/api/v1/pedidos/$PEDIDO_ID/confirmar" -H "Authorization: Bearer $TOKEN_A")"
+
+# 9c) intención de pago
+PAY_RESP=$(curl -s -w '\n%{http_code}' -X POST "$GW/api/v1/pagos/intencion" \
+  -H "Authorization: Bearer $TOKEN_A" -H 'Content-Type: application/json' \
+  -d "{\"pedidoId\":\"$PEDIDO_ID\",\"metodoPago\":\"tarjeta\"}")
+assert_code "crear intención de pago" 201 "$(printf '%s' "$PAY_RESP" | tail -n1)"
+TX=$(printf '%s' "$PAY_RESP" | head -n -1 | json_get transaccionId)
+
+# 9d) webhook aprobado -> pedido PAGADO (Saga: confirmación)
+assert_code "webhook pago aprobado" 200 \
+  "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$GW/api/v1/pagos/webhook" -H "Authorization: Bearer $TOKEN_A" \
+     -H 'Content-Type: application/json' -d "{\"transaccionId\":\"$TX\",\"aprobado\":true}")"
+assert_code "pedido queda PAGADO" "PAGADO" \
+  "$(curl -s -H "Authorization: Bearer $TOKEN_A" "$GW/api/v1/pedidos/$PEDIDO_ID" | json_get estado)"
+
+# 9e) segundo pedido + pago RECHAZADO -> pedido CANCELADA (Saga: compensación de stock)
+O2=$(curl -s -X POST "$GW/api/v1/pedidos/cliente" -H "Authorization: Bearer $TOKEN_A" -H 'Content-Type: application/json' \
+  -d "{\"items\":[{\"codigo\":\"$PROD_CODE\",\"cantidad\":1}]}" | json_get id)
+TX2=$(curl -s -X POST "$GW/api/v1/pagos/intencion" -H "Authorization: Bearer $TOKEN_A" -H 'Content-Type: application/json' \
+  -d "{\"pedidoId\":\"$O2\"}" | json_get transaccionId)
+assert_code "webhook pago rechazado" 200 \
+  "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$GW/api/v1/pagos/webhook" -H "Authorization: Bearer $TOKEN_A" \
+     -H 'Content-Type: application/json' -d "{\"transaccionId\":\"$TX2\",\"aprobado\":false}")"
+assert_code "pedido queda CANCELADA (Saga)" "CANCELADA" \
+  "$(curl -s -H "Authorization: Bearer $TOKEN_A" "$GW/api/v1/pedidos/$O2" | json_get estado)"
+
 echo "== RESULT: $FAILS fallo(s) =="
 [ "$FAILS" -eq 0 ] || exit 1

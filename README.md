@@ -4,29 +4,33 @@
   <br>
   <p align="center">
     <img src="https://img.shields.io/badge/Spring_Boot-4.0.7-6DB33F?logo=springboot" alt="Spring Boot">
-    <img src="https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk" alt="Java">
+    <img src="https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk" alt="Java">
     <img src="https://img.shields.io/badge/Spring_Cloud-2025.1.2-6DB33F" alt="Spring Cloud">
     <img src="https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql" alt="PostgreSQL">
     <img src="https://img.shields.io/badge/JWT-JJWT_0.13.0-000000?logo=jsonwebtokens" alt="JWT">
-    <img src="https://img.shields.io/badge/3_servicios-verde-brightgreen" alt="3 servicios">
+    <img src="https://img.shields.io/badge/7_servicios-verde-brightgreen" alt="7 servicios">
   </p>
 </p>
 
 ## Alcance actual
 
-Este repositorio implementa el **núcleo de identidad** de **WacoldoWeb**:
+Este repositorio implementa el **núcleo de identidad** y el **núcleo transaccional** de **WacoldoWeb**:
 
 - **`api-gateway`** — punto único de entrada (RBAC, validación JWT, HMAC interno, rate limiting, resiliencia, TLS).
 - **`iniciosesion-service`** — autenticación (login), emisión/validación de JWT y **revocación**.
 - **`registro-usuarios-service`** — registro de usuarios, perfiles, roles y **anti-IDOR** de direcciones.
+- **`catalogo-inventario-service`** — catálogo público de productos e inventario (stock).
+- **`pedidos-service`** — pedidos desde el carrito; recalcula precio/stock contra el catálogo y descuenta inventario.
+- **`contacto-service`** — mensajes/tickets del formulario público de contacto.
+- **`pagos-service`** — pasarela de pago (capa anti-corrupción sobre un PSP) y **Saga del checkout** (compensación de stock si el pago se rechaza).
 
-> Los demás dominios (catálogo, carrito, pedidos, pagos y soporte) **no forman parte de este repositorio todavía**; se incorporarán de forma progresiva. Sus directorios no se versionan aquí.
+> El carrito vive en el cliente (WacoldoWeb) en esta fase. El **soporte avanzado** (reseñas, notificaciones, chat) se incorporará en próximas iteraciones.
 
 ## Stack
 
 | Categoría | Tecnología |
 |---|---|
-| Lenguaje | Java 25 |
+| Lenguaje | Java 21 |
 | Framework | Spring Boot 4.0.7 |
 | Gateway | Spring Cloud Gateway 2025.1.2 (`spring-cloud-starter-gateway-server-webflux`) |
 | Seguridad | Spring Security 7 · JJWT 0.13.0 (HMAC-SHA) |
@@ -42,6 +46,10 @@ Este repositorio implementa el **núcleo de identidad** de **WacoldoWeb**:
 | `api-gateway` | `8080` | `/api/v1/**` | Enrutamiento, RBAC, validación JWT, HMAC interno, rate limit, circuit breaker, CORS, TLS |
 | `iniciosesion-service` | `8086` | `/api/v1/auth` | Login/logout, JWT (emisión/validación), revocación por `jti`, recuperación de contraseña |
 | `registro-usuarios-service` | `8081` | `/api/v1/usuarios` | Registro, perfiles, roles, direcciones y anti-IDOR |
+| `catalogo-inventario-service` | `8087` | `/api/v1/productos` | Catálogo público, inventario/stock y descuento de stock |
+| `pedidos-service` | `8089` | `/api/v1/pedidos` | Pedidos desde el carrito; valida precio/stock y descuenta inventario |
+| `contacto-service` | `8088` | `/api/v1/contacto` | Mensajes/tickets del formulario público de contacto |
+| `pagos-service` | `8085` | `/api/v1/pagos` | Intención de pago (PSP) + webhook y Saga de checkout |
 
 Paquetes Java profesionales por dominio: **`com.wacoldo.gateway`**, **`com.wacoldo.auth`**, **`com.wacoldo.usuarios`** (groupId Maven `com.wacoldo`).
 
@@ -148,12 +156,12 @@ Los **clientes** se autorregistran desde `/registro` de la tienda.
 docker compose up -d postgres
 ```
 
-- `docker/postgres/initdb/01-databases.sql` crea `usuarios_db` e `iniciosesion_db`.
+- `docker/postgres/initdb/01-databases.sql` crea `usuarios_db`, `iniciosesion_db`, `productos_db`, `pedidos_db` y `contacto_db`.
 - Cada servicio apunta a `jdbc:postgresql://127.0.0.1:5432/<db>` y crea sus tablas con `ddl-auto=update`.
 
 ## Cómo ejecutar
 
-Requisitos: **JDK 25**, **Maven 3.9+** y **Docker**.
+Requisitos: **JDK 21** y **Docker**. No necesitas Maven instalado: el repositorio incluye el **Maven Wrapper** (`./mvnw`, Maven 3.9.15).
 
 ```bash
 # 1) PostgreSQL
@@ -163,12 +171,15 @@ docker compose up -d postgres
 export JWT_SECRET="cambia-esto-por-un-secreto-de-al-menos-32-bytes"
 export INTERNAL_HMAC_SECRET="cambia-esto-por-un-secreto-interno-de-al-menos-32-bytes"
 
-# 3) Autenticación y usuarios (ejecutan el seed al iniciar)
-cd iniciosesion-service     && mvn spring-boot:run   # :8086
-cd registro-usuarios-service && mvn spring-boot:run  # :8081
+# 3) Servicios de negocio (ejecutan su seed al iniciar). Usa el wrapper ./mvnw
+./mvnw -pl iniciosesion-service        spring-boot:run   # :8086
+./mvnw -pl registro-usuarios-service   spring-boot:run   # :8081
+./mvnw -pl catalogo-inventario-service spring-boot:run   # :8087
+./mvnw -pl pedidos-service             spring-boot:run   # :8089
+./mvnw -pl contacto-service            spring-boot:run   # :8088
 
 # 4) API Gateway (punto único de entrada)
-cd api-gateway              && mvn spring-boot:run   # :8080
+./mvnw -pl api-gateway                 spring-boot:run   # :8080
 ```
 
 El frontend **WacoldoWeb** consume `http://localhost:8080/api/v1`
@@ -184,20 +195,21 @@ docker compose -f docker-compose.services.yml up --build
 
 ```bash
 bash scripts/gen-tls.sh
-GATEWAY_TLS_ENABLED=true mvn spring-boot:run
+GATEWAY_TLS_ENABLED=true ./mvnw -pl api-gateway spring-boot:run
 curl -k https://localhost:8080/actuator/health
 ```
 
 ## Pruebas
 
-- `mvn test` sobre el reactor de **3 módulos** (suite completa en verde).
-- **E2E**: `scripts/e2e-test.sh` valida login, RBAC, HMAC anti-bypass, registro, **anti-IDOR** y **revocación** contra los servicios reales (requiere PostgreSQL + los 3 servicios arriba).
+- `./mvnw test` sobre el reactor de **7 módulos** (suite completa en verde).
+- **Cobertura (gate JaCoCo)**: `catalogo-inventario`, `pedidos`, `contacto` y `pagos` aplican un gate **BUNDLE ≥70% líneas / ≥50% ramas** en la fase `test`, excluyendo infraestructura (`config`, `security`, `dto`, `model`, `exception`, `client`).
+- **E2E**: `scripts/e2e-test.sh` valida login, RBAC, HMAC anti-bypass, registro, **anti-IDOR**, **revocación**, el **flujo de compra y la Saga de pago** (catálogo → pedido → intención de pago → webhook aprobado/rechazado) y el **bloqueo de endpoints internos** sin `X-Internal-Only` (requiere PostgreSQL + los servicios arriba).
 
 ## CI/CD (`.github/workflows/ci.yml`)
 
-1. **build-test** — `mvn test` del reactor (3 módulos).
+1. **build-test** — `./mvnw test` del reactor (7 módulos) sobre **JDK 21**.
 2. **e2e** — levanta PostgreSQL 15, arranca auth + registro + gateway y ejecuta `scripts/e2e-test.sh`.
-3. **docker** — construye la imagen de cada servicio (`api-gateway`, `iniciosesion-service`, `registro-usuarios-service`).
+3. **docker** — construye la imagen de cada servicio (`api-gateway`, `iniciosesion-service`, `registro-usuarios-service`, `catalogo-inventario-service`, `pedidos-service`, `contacto-service`, `pagos-service`).
 
 ## Pendientes antes de producción
 
@@ -207,4 +219,4 @@ curl -k https://localhost:8080/actuator/health
 4. **Cifrado en reposo / backups / retención** de PostgreSQL.
 5. **Escaneo** de dependencias e imágenes (OWASP Dependency-Check / Trivy).
 
-> Los servicios de catálogo, carrito, pedidos, pagos y soporte se incorporarán en el repositorio en próximas iteraciones.
+> El soporte avanzado (reseñas, notificaciones, chat) se incorporará en próximas iteraciones. El carrito se mantiene en el cliente.

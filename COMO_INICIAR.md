@@ -58,11 +58,10 @@ Si no está instalado (Arch/CachyOS): `sudo pacman -S docker docker-compose` y l
 
 ---
 
-## 3) Secretos (obligatorio)
+## 3) Secretos (opcional en desarrollo)
 
-El compose corre con `APP_SECURITY_STRICT_SECRETS=true` y **rechaza los secretos de ejemplo**
-(fail-fast de seguridad). Por eso necesitas un archivo **`WacoldoApi/.env`** con dos secretos (≥32 caracteres).
-Lo más simple: **el repo ya trae `.env.example`**, solo cópialo y listo:
+En **desarrollo arranca sin configurar nada** (usa secretos internos de ejemplo y `strict-secrets` en `false`).
+Opcional: si quieres tus propios secretos (o preparar producción), copia el ejemplo que ya viene en el repo:
 
 ```bash
 # Linux / macOS / Git-Bash
@@ -251,6 +250,9 @@ docker compose down
 | Síntoma | Causa / solución |
 |---|---|
 | `failed to connect to the docker API at unix:///var/run/docker.sock` | El **daemon** no está arriba: Linux → `sudo systemctl start docker`; Windows → **abre Docker Desktop** y espera “Engine running”. |
+| `permission denied ... /var/run/docker.sock` | Tu usuario no está en el grupo **`docker`**. Linux: `sudo usermod -aG docker $USER` y **cierra y vuelve a abrir sesión** (o usa `sudo docker compose ...`). Windows: abre Docker Desktop. |
+| ¿Cómo veo los logs de un servicio? | `docker compose -f docker-compose.services.yml logs -f <servicio>` (p. ej. `pedidos-service`, `api-gateway`, `iniciosesion-service`). |
+| Un servicio entra en bucle / se apaga | Mira sus logs (fila de arriba) y la sección de secretos. Si es la BD, reinicia con `down -v` (sección 9). |
 | Servicios que **reinician o se apagan** al arrancar | Faltan los **secretos** (`strict-secrets=true`): crea `WacoldoApi/.env` con `JWT_SECRET` y `INTERNAL_HMAC_SECRET`. Revisa `... logs -f <servicio>`. |
 | `port is already allocated` / puerto ocupado | Hay algo usando el puerto (p. ej. un Postgres local en 5432 o un servicio en :8080). Detén ese proceso o cambia el mapeo en el compose. |
 | `401` al llamar un servicio por su puerto | Normal (HMAC anti-bypass). **Usa el gateway :8080** con `Bearer <JWT>`. |
@@ -265,7 +267,7 @@ docker compose down
 
 ## 11) Resumen en 5 pasos (para la presentación en Windows)
 1. Abrir **Docker Desktop** y esperar **“Engine running”**.
-2. En `WacoldoApi`: copiar `.env.example` a `.env` (`cp .env.example .env`) y ejecutar
+2. En `WacoldoApi`: (opcional) `cp .env.example .env`; y ejecutar
    `docker compose -f docker-compose.services.yml up -d --build`.
 3. Abrir **Docker Desktop → Containers** para ver todo “Up” y sus logs.
 4. En `WacoldoWeb`: `docker compose up --build` → abrir **http://localhost:3000**.

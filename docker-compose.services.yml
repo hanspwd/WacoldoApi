@@ -25,7 +25,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/iniciosesion_db
       JWT_SECRET: ${JWT_SECRET:-7b9b1d2e4f6a8c0e2d4f6a8b0c2e4f6a8b0c2e4f6a8b0c2e4f6a8b0c2e4f6a8b}
       INTERNAL_HMAC_SECRET: ${INTERNAL_HMAC_SECRET:-wacoldo-internal-hmac-shared-secret-please-change-32b}
-      APP_SECURITY_STRICT_SECRETS: "true"
+      APP_SECURITY_STRICT_SECRETS: ${APP_SECURITY_STRICT_SECRETS:-false}
     depends_on:
       postgres:
         condition: service_healthy
@@ -38,7 +38,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/usuarios_db
       INTERNAL_HMAC_SECRET: ${INTERNAL_HMAC_SECRET:-wacoldo-internal-hmac-shared-secret-please-change-32b}
       SPRING_APPLICATION_JSON: '{"app":{"services":{"iniciosesion-url":"http://iniciosesion-service:8086"}}}'
-      APP_SECURITY_STRICT_SECRETS: "true"
+      APP_SECURITY_STRICT_SECRETS: ${APP_SECURITY_STRICT_SECRETS:-false}
     depends_on:
       postgres:
         condition: service_healthy
@@ -52,7 +52,7 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/productos_db
       INTERNAL_HMAC_SECRET: ${INTERNAL_HMAC_SECRET:-wacoldo-internal-hmac-shared-secret-please-change-32b}
-      APP_SECURITY_STRICT_SECRETS: "true"
+      APP_SECURITY_STRICT_SECRETS: ${APP_SECURITY_STRICT_SECRETS:-false}
     depends_on:
       postgres:
         condition: service_healthy
@@ -65,7 +65,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/pedidos_db
       INTERNAL_HMAC_SECRET: ${INTERNAL_HMAC_SECRET:-wacoldo-internal-hmac-shared-secret-please-change-32b}
       CATALOGO_SERVICE_URL: http://catalogo-inventario-service:8087
-      APP_SECURITY_STRICT_SECRETS: "true"
+      APP_SECURITY_STRICT_SECRETS: ${APP_SECURITY_STRICT_SECRETS:-false}
     depends_on:
       postgres:
         condition: service_healthy
@@ -79,7 +79,7 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/contacto_db
       INTERNAL_HMAC_SECRET: ${INTERNAL_HMAC_SECRET:-wacoldo-internal-hmac-shared-secret-please-change-32b}
-      APP_SECURITY_STRICT_SECRETS: "true"
+      APP_SECURITY_STRICT_SECRETS: ${APP_SECURITY_STRICT_SECRETS:-false}
     depends_on:
       postgres:
         condition: service_healthy
@@ -92,7 +92,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/pagos_db
       INTERNAL_HMAC_SECRET: ${INTERNAL_HMAC_SECRET:-wacoldo-internal-hmac-shared-secret-please-change-32b}
       PEDIDOS_SERVICE_URL: http://pedidos-service:8089
-      APP_SECURITY_STRICT_SECRETS: "true"
+      APP_SECURITY_STRICT_SECRETS: ${APP_SECURITY_STRICT_SECRETS:-false}
     depends_on:
       postgres:
         condition: service_healthy
@@ -111,7 +111,7 @@ services:
       PEDIDOS_SERVICE_URI: http://pedidos-service:8089
       SOPORTE_SERVICE_URI: http://contacto-service:8088
       PAGOS_SERVICE_URI: http://pagos-service:8085
-      APP_SECURITY_STRICT_SECRETS: "true"
+      APP_SECURITY_STRICT_SECRETS: ${APP_SECURITY_STRICT_SECRETS:-false}
     ports:
       - "8080:8080"
     depends_on:

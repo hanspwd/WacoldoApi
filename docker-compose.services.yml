@@ -104,7 +104,7 @@ services:
     environment:
       JWT_SECRET: ${JWT_SECRET:-7b9b1d2e4f6a8c0e2d4f6a8b0c2e4f6a8b0c2e4f6a8b0c2e4f6a8b0c2e4f6a8b}
       INTERNAL_HMAC_SECRET: ${INTERNAL_HMAC_SECRET:-wacoldo-internal-hmac-shared-secret-please-change-32b}
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:4173}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173,http://localhost:4173}
       AUTH_SERVICE_URI: http://iniciosesion-service:8086
       USUARIOS_SERVICE_URI: http://registro-usuarios-service:8081
       PRODUCTOS_SERVICE_URI: http://catalogo-inventario-service:8087

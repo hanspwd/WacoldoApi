@@ -61,18 +61,20 @@ Si no está instalado (Arch/CachyOS): `sudo pacman -S docker docker-compose` y l
 ## 3) Secretos (obligatorio)
 
 El compose corre con `APP_SECURITY_STRICT_SECRETS=true` y **rechaza los secretos de ejemplo**
-(fail-fast de seguridad). Define dos secretos de **≥32 caracteres**.
+(fail-fast de seguridad). Por eso necesitas un archivo **`WacoldoApi/.env`** con dos secretos (≥32 caracteres).
+Lo más simple: **el repo ya trae `.env.example`**, solo cópialo y listo:
 
-La forma **más simple y multiplataforma** es crear el archivo **`WacoldoApi/.env`**
-(Docker Compose lo lee solo y ya está en `.gitignore`):
-
-`WacoldoApi/.env`
-```dotenv
-JWT_SECRET=wacoldo-local-dev-JWT-please-change-0123456789abcdef
-INTERNAL_HMAC_SECRET=wacoldo-local-dev-HMAC-please-change-0123456789abcdef
+```bash
+# Linux / macOS / Git-Bash
+cp .env.example .env
 ```
-
-Alternativa por shell (si no usas `.env`):
+```powershell
+# Windows PowerShell   (o en CMD: copy .env.example .env)
+Copy-Item .env.example .env
+```
+`.env.example` trae valores de **desarrollo** válidos y el CORS para `localhost:3000`.
+Puedes editarlos si quieres (⚠️ **solo desarrollo**; en producción usa aleatorios, p. ej. `openssl rand -hex 32`).
+`.env` está en `.gitignore` (no se versiona). Alternativa por shell (si no usas `.env`):
 - **Linux (bash):** `export JWT_SECRET='...'` y `export INTERNAL_HMAC_SECRET='...'`
 - **Windows (PowerShell):** `$env:JWT_SECRET="..."` y `$env:INTERNAL_HMAC_SECRET="..."`
 - **Windows (CMD):** `set JWT_SECRET=...` y `set INTERNAL_HMAC_SECRET=...`
@@ -263,7 +265,7 @@ docker compose down
 
 ## 11) Resumen en 5 pasos (para la presentación en Windows)
 1. Abrir **Docker Desktop** y esperar **“Engine running”**.
-2. En `WacoldoApi`: crear `.env` (secretos) y ejecutar
+2. En `WacoldoApi`: copiar `.env.example` a `.env` (`cp .env.example .env`) y ejecutar
    `docker compose -f docker-compose.services.yml up -d --build`.
 3. Abrir **Docker Desktop → Containers** para ver todo “Up” y sus logs.
 4. En `WacoldoWeb`: `docker compose up --build` → abrir **http://localhost:3000**.

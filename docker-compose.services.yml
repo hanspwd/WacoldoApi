@@ -19,6 +19,8 @@ services:
 
   iniciosesion-service:
     build: ./iniciosesion-service
+    ports:
+      - "8086:8086"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/iniciosesion_db
       JWT_SECRET: ${JWT_SECRET:-7b9b1d2e4f6a8c0e2d4f6a8b0c2e4f6a8b0c2e4f6a8b0c2e4f6a8b0c2e4f6a8b}
@@ -30,6 +32,8 @@ services:
 
   registro-usuarios-service:
     build: ./registro-usuarios-service
+    ports:
+      - "8081:8081"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/usuarios_db
       INTERNAL_HMAC_SECRET: ${INTERNAL_HMAC_SECRET:-wacoldo-internal-hmac-shared-secret-please-change-32b}
@@ -43,6 +47,8 @@ services:
 
   catalogo-inventario-service:
     build: ./catalogo-inventario-service
+    ports:
+      - "8087:8087"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/productos_db
       INTERNAL_HMAC_SECRET: ${INTERNAL_HMAC_SECRET:-wacoldo-internal-hmac-shared-secret-please-change-32b}
@@ -53,6 +59,8 @@ services:
 
   pedidos-service:
     build: ./pedidos-service
+    ports:
+      - "8089:8089"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/pedidos_db
       INTERNAL_HMAC_SECRET: ${INTERNAL_HMAC_SECRET:-wacoldo-internal-hmac-shared-secret-please-change-32b}
@@ -66,6 +74,8 @@ services:
 
   contacto-service:
     build: ./contacto-service
+    ports:
+      - "8088:8088"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/contacto_db
       INTERNAL_HMAC_SECRET: ${INTERNAL_HMAC_SECRET:-wacoldo-internal-hmac-shared-secret-please-change-32b}
@@ -76,6 +86,8 @@ services:
 
   pagos-service:
     build: ./pagos-service
+    ports:
+      - "8085:8085"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/pagos_db
       INTERNAL_HMAC_SECRET: ${INTERNAL_HMAC_SECRET:-wacoldo-internal-hmac-shared-secret-please-change-32b}

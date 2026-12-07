@@ -50,15 +50,21 @@ public class RbacPolicy {
             new Rule("PUT", List.of("/api/v1/productos/**"), Decision.roles(STAFF)),
             new Rule("PATCH", List.of("/api/v1/productos/**"), Decision.roles(STAFF)),
             new Rule("DELETE", List.of("/api/v1/productos/**"), Decision.roles(STAFF)),
-            // Formulario público de contacto
+            // Formulario público de contacto (enviar)
             new Rule("POST", List.of("/api/v1/contacto/mensajes"), Decision.PUBLIC),
+            // Bandeja de contacto (LEER mensajes): solo staff
+            new Rule("GET", List.of("/api/v1/contacto/mensajes/**"), Decision.roles(STAFF)),
             // Direcciones del propio usuario (cualquier autenticado)
             new Rule("*", List.of("/api/v1/usuarios/direcciones/**"), Decision.AUTHENTICATED),
             // Gestión de usuarios/roles: solo super-admin
             new Rule("*", List.of("/api/v1/usuarios/**"), Decision.roles(SUPER)),
             // Dominios que solo requieren autenticación
             new Rule("*", List.of("/api/v1/carrito/**"), Decision.AUTHENTICATED),
+            // Pedidos: LISTAR TODOS solo staff; el cliente ve los suyos vía /pedidos/cliente
+            new Rule("GET", List.of("/api/v1/pedidos"), Decision.roles(STAFF)),
             new Rule("*", List.of("/api/v1/pedidos/**"), Decision.AUTHENTICATED),
+            // Pagos: LISTAR TODOS solo staff
+            new Rule("GET", List.of("/api/v1/pagos"), Decision.roles(STAFF)),
             new Rule("*", List.of("/api/v1/pagos/**"), Decision.AUTHENTICATED),
             new Rule("*", List.of("/api/v1/soporte/**", "/api/v1/contacto/**", "/api/v1/resenas/**",
                     "/api/v1/notificaciones/**", "/api/v1/mensajes-chat/**", "/api/v1/categoria-ticket/**",

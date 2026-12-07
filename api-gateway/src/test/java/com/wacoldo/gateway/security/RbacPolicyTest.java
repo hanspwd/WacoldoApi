@@ -75,11 +75,13 @@ class RbacPolicyTest {
     }
 
     @Test
-    @DisplayName("el formulario de contacto es público en POST")
+    @DisplayName("el formulario de contacto es público en POST; la bandeja es solo STAFF")
     void contactoPublico() {
         assertThat(policy.authorize("POST", "/api/v1/contacto/mensajes").type()).isEqualTo(RbacPolicy.Type.PUBLIC);
-        assertThat(policy.authorize("GET", "/api/v1/contacto/mensajes").type())
-                .isEqualTo(RbacPolicy.Type.AUTHENTICATED);
+        var lectura = policy.authorize("GET", "/api/v1/contacto/mensajes");
+        assertThat(lectura.type()).isEqualTo(RbacPolicy.Type.ROLES);
+        assertThat(lectura.roles()).contains("ROLE_VENDEDOR", "ROLE_ADMIN", "ROLE_SUPER_ADMIN");
+        assertThat(lectura.roles()).doesNotContain("ROLE_CLIENTE");
     }
 
     @Test
@@ -87,5 +89,27 @@ class RbacPolicyTest {
     void rutaDesconocidaAutenticado() {
         assertThat(policy.authorize("GET", "/api/v1/desconocido").type())
                 .isEqualTo(RbacPolicy.Type.AUTHENTICATED);
+    }
+
+    @Test
+    @DisplayName("listar TODOS los pedidos/pagos es solo STAFF (no clientes)")
+    void listarTodosSoloStaff() {
+        for (String path : new String[]{"/api/v1/pedidos", "/api/v1/pagos"}) {
+            var decision = policy.authorize("GET", path);
+            assertThat(decision.type()).isEqualTo(RbacPolicy.Type.ROLES);
+            assertThat(decision.roles()).contains("ROLE_VENDEDOR", "ROLE_ADMIN", "ROLE_SUPER_ADMIN");
+            assertThat(decision.roles()).doesNotContain("ROLE_CLIENTE");
+        }
+        // el cliente ve sus PROPios pedidos vía /pedidos/cliente
+        assertThat(policy.authorize("GET", "/api/v1/pedidos/cliente").type())
+                .isEqualTo(RbacPolicy.Type.AUTHENTICATED);
+    }
+
+    @Test
+    @DisplayName("operaciones sensibles de auth exigen ROLE_SUPER_ADMIN")
+    void authSensibleSoloSuperAdmin() {
+        assertThat(policy.authorize("DELETE", "/api/v1/auth/inhabilitar").roles()).containsExactly("ROLE_SUPER_ADMIN");
+        assertThat(policy.authorize("POST", "/api/v1/auth/credencial").roles()).containsExactly("ROLE_SUPER_ADMIN");
+        assertThat(policy.authorize("GET", "/api/v1/auth/revocado/x").roles()).containsExactly("ROLE_SUPER_ADMIN");
     }
 }

@@ -300,6 +300,7 @@ class LoginCuentaControllerTest {
                     .thenReturn(MensajeResponse.de("Correo actualizado exitosamente."));
 
             mockMvc.perform(put("/api/v1/auth/correo")
+                    .header("X-User-Id", "1")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(json(req)))
                     .andExpect(status().isOk())
@@ -318,9 +319,44 @@ class LoginCuentaControllerTest {
                     .thenThrow(new CorreoDuplicadoException("El correo 'dup@eco.cl' ya está en uso."));
 
             mockMvc.perform(put("/api/v1/auth/correo")
+                    .header("X-User-Id", "1")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(json(req)))
                     .andExpect(status().isConflict());
+        }
+
+        @Test
+        @DisplayName("403 FORBIDDEN al intentar cambiar el correo de OTRO usuario (anti-escalada)")
+        void cambiarCorreoDeOtroProhibido() throws Exception {
+            CambiarCorreoRequest req = new CambiarCorreoRequest();
+            req.setUsuarioId(1L);
+            req.setNuevoCorreo("nuevo@eco.cl");
+            req.setContrasenaActual("pass1234");
+
+            mockMvc.perform(put("/api/v1/auth/correo")
+                    .header("X-User-Id", "2")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json(req)))
+                    .andExpect(status().isForbidden());
+        }
+
+        @Test
+        @DisplayName("200 OK cuando un admin cambia el correo de otro usuario")
+        void cambiarCorreoComoAdmin() throws Exception {
+            CambiarCorreoRequest req = new CambiarCorreoRequest();
+            req.setUsuarioId(1L);
+            req.setNuevoCorreo("otro@eco.cl");
+            req.setContrasenaActual("pass1234");
+
+            when(loginCuentaService.cambiarCorreo(any()))
+                    .thenReturn(MensajeResponse.de("Correo actualizado exitosamente."));
+
+            mockMvc.perform(put("/api/v1/auth/correo")
+                    .header("X-User-Id", "999")
+                    .header("X-User-Roles", "ROLE_SUPER_ADMIN")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json(req)))
+                    .andExpect(status().isOk());
         }
     }
 
@@ -344,6 +380,7 @@ class LoginCuentaControllerTest {
                     .thenReturn(MensajeResponse.de("Contraseña actualizada exitosamente."));
 
             mockMvc.perform(put("/api/v1/auth/contrasena")
+                    .header("X-User-Id", "1")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(json(req)))
                     .andExpect(status().isOk())
@@ -362,6 +399,7 @@ class LoginCuentaControllerTest {
                     .thenThrow(new AutenticacionException("Contraseña actual incorrecta."));
 
             mockMvc.perform(put("/api/v1/auth/contrasena")
+                    .header("X-User-Id", "1")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(json(req)))
                     .andExpect(status().isUnauthorized());

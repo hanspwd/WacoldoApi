@@ -67,13 +67,13 @@ jobs:
           mvn -B -ntp -f catalogo-inventario-service/pom.xml spring-boot:run > /tmp/cat.log 2>&1 &
           mvn -B -ntp -f pedidos-service/pom.xml spring-boot:run > /tmp/ped.log 2>&1 &
           mvn -B -ntp -f pagos-service/pom.xml spring-boot:run > /tmp/pag.log 2>&1 &
-          bash scripts/wait-for.sh localhost 8086 iniciosesion
-          bash scripts/wait-for.sh localhost 8081 registro
-          bash scripts/wait-for.sh localhost 8087 catalogo
-          bash scripts/wait-for.sh localhost 8089 pedidos
-          bash scripts/wait-for.sh localhost 8085 pagos
+          bash scripts/wait-for.sh localhost 18086 iniciosesion
+          bash scripts/wait-for.sh localhost 18081 registro
+          bash scripts/wait-for.sh localhost 18087 catalogo
+          bash scripts/wait-for.sh localhost 18089 pedidos
+          bash scripts/wait-for.sh localhost 18085 pagos
           mvn -B -ntp -f api-gateway/pom.xml spring-boot:run > /tmp/gw.log 2>&1 &
-          bash scripts/wait-for.sh localhost 8080 gateway
+          bash scripts/wait-for.sh localhost 18080 gateway
           bash scripts/e2e-test.sh
       - name: Dump logs on failure
         if: failure()

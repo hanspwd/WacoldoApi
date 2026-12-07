@@ -43,13 +43,13 @@ Este repositorio implementa el **núcleo de identidad** y el **núcleo transacci
 
 | Servicio | Puerto | Base REST | Propósito |
 |---|---|---|---|
-| `api-gateway` | `8080` | `/api/v1/**` | Enrutamiento, RBAC, validación JWT, HMAC interno, rate limit, circuit breaker, CORS, TLS |
-| `iniciosesion-service` | `8086` | `/api/v1/auth` | Login/logout, JWT (emisión/validación), revocación por `jti`, recuperación de contraseña |
-| `registro-usuarios-service` | `8081` | `/api/v1/usuarios` | Registro, perfiles, roles, direcciones y anti-IDOR |
-| `catalogo-inventario-service` | `8087` | `/api/v1/productos` | Catálogo público, inventario/stock y descuento de stock |
-| `pedidos-service` | `8089` | `/api/v1/pedidos` | Pedidos desde el carrito; valida precio/stock y descuenta inventario |
-| `contacto-service` | `8088` | `/api/v1/contacto` | Mensajes/tickets del formulario público de contacto |
-| `pagos-service` | `8085` | `/api/v1/pagos` | Intención de pago (PSP) + webhook y Saga de checkout |
+| `api-gateway` | `18080` | `/api/v1/**` | Enrutamiento, RBAC, validación JWT, HMAC interno, rate limit, circuit breaker, CORS, TLS |
+| `iniciosesion-service` | `18086` | `/api/v1/auth` | Login/logout, JWT (emisión/validación), revocación por `jti`, recuperación de contraseña |
+| `registro-usuarios-service` | `18081` | `/api/v1/usuarios` | Registro, perfiles, roles, direcciones y anti-IDOR |
+| `catalogo-inventario-service` | `18087` | `/api/v1/productos` | Catálogo público, inventario/stock y descuento de stock |
+| `pedidos-service` | `18089` | `/api/v1/pedidos` | Pedidos desde el carrito; valida precio/stock y descuenta inventario |
+| `contacto-service` | `18088` | `/api/v1/contacto` | Mensajes/tickets del formulario público de contacto |
+| `pagos-service` | `18085` | `/api/v1/pagos` | Intención de pago (PSP) + webhook y Saga de checkout |
 
 Paquetes Java profesionales por dominio: **`com.wacoldo.gateway`**, **`com.wacoldo.auth`**, **`com.wacoldo.usuarios`** (groupId Maven `com.wacoldo`).
 
@@ -172,18 +172,19 @@ export JWT_SECRET="cambia-esto-por-un-secreto-de-al-menos-32-bytes"
 export INTERNAL_HMAC_SECRET="cambia-esto-por-un-secreto-interno-de-al-menos-32-bytes"
 
 # 3) Servicios de negocio (ejecutan su seed al iniciar). Usa el wrapper ./mvnw
-./mvnw -pl iniciosesion-service        spring-boot:run   # :8086
-./mvnw -pl registro-usuarios-service   spring-boot:run   # :8081
-./mvnw -pl catalogo-inventario-service spring-boot:run   # :8087
-./mvnw -pl pedidos-service             spring-boot:run   # :8089
-./mvnw -pl contacto-service            spring-boot:run   # :8088
+./mvnw -pl iniciosesion-service        spring-boot:run   # :18086
+./mvnw -pl registro-usuarios-service   spring-boot:run   # :18081
+./mvnw -pl catalogo-inventario-service spring-boot:run   # :18087
+./mvnw -pl pedidos-service             spring-boot:run   # :18089
+./mvnw -pl contacto-service            spring-boot:run   # :18088
+./mvnw -pl pagos-service               spring-boot:run   # :18085
 
 # 4) API Gateway (punto único de entrada)
-./mvnw -pl api-gateway                 spring-boot:run   # :8080
+./mvnw -pl api-gateway                 spring-boot:run   # :18080
 ```
 
-El frontend **WacoldoWeb** consume `http://localhost:8080/api/v1`
-(`VITE_ENABLE_MICROSERVICES=true` y `VITE_API_GATEWAY_URL=http://localhost:8080/api/v1`).
+El frontend **WacoldoWeb** consume `http://localhost:18080/api/v1`
+(`VITE_ENABLE_MICROSERVICES=true` y `VITE_API_GATEWAY_URL=http://localhost:18080/api/v1`).
 
 ### Stack completo con Docker
 
@@ -196,7 +197,7 @@ docker compose -f docker-compose.services.yml up --build
 ```bash
 bash scripts/gen-tls.sh
 GATEWAY_TLS_ENABLED=true ./mvnw -pl api-gateway spring-boot:run
-curl -k https://localhost:8080/actuator/health
+curl -k https://localhost:18080/actuator/health
 ```
 
 ## Pruebas

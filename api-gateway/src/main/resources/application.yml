@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 18080
   ssl:
     # TLS de borde (terminación HTTPS en el gateway). Deshabilitado por defecto para dev.
     enabled: ${GATEWAY_TLS_ENABLED:false}
@@ -30,31 +30,31 @@ spring:
             - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_UNIQUE
           routes:
             - id: auth-service
-              uri: ${AUTH_SERVICE_URI:http://localhost:8086}
+              uri: ${AUTH_SERVICE_URI:http://localhost:18086}
               predicates:
                 - Path=/api/v1/auth/**
             - id: usuarios-service
-              uri: ${USUARIOS_SERVICE_URI:http://localhost:8081}
+              uri: ${USUARIOS_SERVICE_URI:http://localhost:18081}
               predicates:
                 - Path=/api/v1/usuarios/**
             - id: productos-service
-              uri: ${PRODUCTOS_SERVICE_URI:http://localhost:8087}
+              uri: ${PRODUCTOS_SERVICE_URI:http://localhost:18087}
               predicates:
                 - Path=/api/v1/productos/**
             - id: carrito-service
-              uri: ${CARRITO_SERVICE_URI:http://localhost:8082}
+              uri: ${CARRITO_SERVICE_URI:http://localhost:18082}
               predicates:
                 - Path=/api/v1/carrito/**
             - id: pedidos-service
-              uri: ${PEDIDOS_SERVICE_URI:http://localhost:8089}
+              uri: ${PEDIDOS_SERVICE_URI:http://localhost:18089}
               predicates:
                 - Path=/api/v1/pedidos/**
             - id: pagos-service
-              uri: ${PAGOS_SERVICE_URI:http://localhost:8085}
+              uri: ${PAGOS_SERVICE_URI:http://localhost:18085}
               predicates:
                 - Path=/api/v1/pagos/**
             - id: soporte-service
-              uri: ${SOPORTE_SERVICE_URI:http://localhost:8088}
+              uri: ${SOPORTE_SERVICE_URI:http://localhost:18088}
               predicates:
                 - Path=/api/v1/soporte/**,/api/v1/contacto/**,/api/v1/resenas/**,/api/v1/notificaciones/**,/api/v1/mensajes-chat/**,/api/v1/categoria-ticket/**,/api/v1/estado-ticket/**,/api/v1/canal-notificacion/**
           globalcors:

@@ -2,8 +2,8 @@
 # E2E de autenticación/RBAC/HMAC/registro/revocación/IDOR contra el API Gateway.
 # Requiere los servicios y PostgreSQL arriba y el seed ejecutado.
 set -uo pipefail
-GW="${GATEWAY_URL:-http://localhost:8080}"
-INC="${INICIOSESION_URL:-http://localhost:8086}"
+GW="${GATEWAY_URL:-http://localhost:18080}"
+INC="${INICIOSESION_URL:-http://localhost:18086}"
 FAILS=0
 
 pass() { echo "  PASS: $1"; }

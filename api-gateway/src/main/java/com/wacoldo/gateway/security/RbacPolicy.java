@@ -63,7 +63,12 @@ public class RbacPolicy {
             new Rule("*", List.of("/api/v1/soporte/**", "/api/v1/contacto/**", "/api/v1/resenas/**",
                     "/api/v1/notificaciones/**", "/api/v1/mensajes-chat/**", "/api/v1/categoria-ticket/**",
                     "/api/v1/estado-ticket/**", "/api/v1/canal-notificacion/**"), Decision.AUTHENTICATED),
-            // Resto de auth (logout, cambio de correo/contraseña, inhabilitar) autenticado
+            // Operaciones SENSIBLES del dominio auth: solo SUPER_ADMIN. Bloquear credenciales,
+            // crear credenciales y consultar revocación son acciones admin/internas (no para clientes).
+            new Rule("*", List.of("/api/v1/auth/inhabilitar"), Decision.roles(SUPER)),
+            new Rule("*", List.of("/api/v1/auth/credencial"), Decision.roles(SUPER)),
+            new Rule("*", List.of("/api/v1/auth/revocado/**"), Decision.roles(SUPER)),
+            // Resto de auth (cambio de correo/contraseña propios) autenticado
             new Rule("*", List.of("/api/v1/auth/**"), Decision.AUTHENTICATED),
             // Documentación y health
             new Rule("GET", List.of("/actuator/health", "/v3/api-docs/**", "/doc/**", "/webjars/**"),
